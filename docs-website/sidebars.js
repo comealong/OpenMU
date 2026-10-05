@@ -71,6 +71,7 @@ const sidebars = {
         'development/architecture',
         'development/solution-structure',
         'development/contributing',
+        'development/building-on-windows',
       ],
     },
     {

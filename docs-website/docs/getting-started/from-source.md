@@ -89,6 +89,10 @@ are shown.
    dotnet build src/MUnique.OpenMU.sln
    ```
 
+   On Windows with tools and caches under `D:\DevTools\MuMain`, follow the
+   [Windows build notes](../development/building-on-windows.md) to avoid
+   source-generator ordering and package-cache issues.
+
 5. Start `MUnique.OpenMU.Startup`. The environment variables from step 3 must
    be set wherever you start it (same terminal, or your Debug launch profile).
    From a terminal:
