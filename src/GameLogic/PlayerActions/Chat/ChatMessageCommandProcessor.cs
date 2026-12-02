@@ -21,7 +21,7 @@ public class ChatMessageCommandProcessor : IChatMessageProcessor
             return;
         }
 
-        if (sender.SelectedCharacter!.CharacterStatus < commandHandler.MinCharacterStatusRequirement)
+        if (!sender.HasRequiredChatCommandStatus(commandHandler.MinCharacterStatusRequirement))
         {
             sender.Logger.LogWarning($"{sender.Name} is trying to execute {commandKey} command without meeting the requirements");
             return;

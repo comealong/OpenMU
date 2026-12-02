@@ -43,10 +43,16 @@ public abstract class ArmorInitializerBase : InitializerBase
     /// <inheritdoc />
     public override void Initialize()
     {
-        this._defenseIncreaseTable = this.CreateItemBonusTable(DefenseIncreaseByLevel, "Defense Increase (Armors)", "Defines the defense increase per item level for armors. It's 3 per item level until level 9, then it's always 1 more for each level.");
-        this._shieldDefenseIncreaseTable = this.CreateItemBonusTable(ShieldDefenseIncreaseByLevel, "Defense Increase (Shields)", "Defines the defense increase per item level for shields. It's always 1 per item level.");
-        this._shieldDefenseRateIncreaseTable = this.CreateItemBonusTable(DefenseIncreaseByLevel, "Defense Rate Increase (Shields)", "Defines the defense rate increase per item level for shields. It's 3 per item level until level 9, then it's always 1 more for each level.");
+        this._defenseIncreaseTable = this.GetOrCreateItemBonusTable(DefenseIncreaseByLevel, "Defense Increase (Armors)", "Defines the defense increase per item level for armors. It's 3 per item level until level 9, then it's always 1 more for each level.");
+        this._shieldDefenseIncreaseTable = this.GetOrCreateItemBonusTable(ShieldDefenseIncreaseByLevel, "Defense Increase (Shields)", "Defines the defense increase per item level for shields. It's always 1 per item level.");
+        this._shieldDefenseRateIncreaseTable = this.GetOrCreateItemBonusTable(DefenseIncreaseByLevel, "Defense Rate Increase (Shields)", "Defines the defense rate increase per item level for shields. It's 3 per item level until level 9, then it's always 1 more for each level.");
         this._runningMovementSpeedTable = this.CreateRunningMovementSpeedTable();
+    }
+
+    private ItemLevelBonusTable GetOrCreateItemBonusTable(float[] values, string name, string description)
+    {
+        return this.GameConfiguration.ItemLevelBonusTables.FirstOrDefault(table => table.Name.Value == name)
+               ?? this.CreateItemBonusTable(values, name, description);
     }
 
     /// <summary>
@@ -429,6 +435,11 @@ public abstract class ArmorInitializerBase : InitializerBase
 
     private ItemLevelBonusTable CreateRunningMovementSpeedTable()
     {
+        if (this.GameConfiguration.ItemLevelBonusTables.FirstOrDefault(table => table.Name.Value == "Running Movement Speed") is { } existingTable)
+        {
+            return existingTable;
+        }
+
         var table = this.Context.CreateNew<ItemLevelBonusTable>();
         this.GameConfiguration.ItemLevelBonusTables.Add(table);
         table.Name = "Running Movement Speed";

@@ -25,6 +25,8 @@ public class PlugInManager
     private readonly IDictionary<Guid, Type> _knownPlugIns = new ConcurrentDictionary<Guid, Type>();
     private readonly ConcurrentDictionary<Type, ISet<Type>> _knownPlugInsPerInterfaceType = new();
     private readonly ConcurrentDictionary<Guid, Type> _activePlugIns = new();
+    private readonly ConcurrentDictionary<Guid, bool> _configuredPlugInActivity = new();
+    private readonly ConcurrentDictionary<Type, bool> _plugInActivationOverrides = new();
     private readonly List<PlugInConfiguration> _observedConfigurations = new();
     private object? _lastCreatedPlugIn;
 
@@ -190,6 +192,29 @@ public class PlugInManager
         {
             this._activePlugIns.TryRemove(plugInId, out _);
             this.PlugInDeactivated?.Invoke(this, new PlugInEventArgs(plugInType));
+        }
+    }
+
+    /// <summary>
+    /// Overrides the configured activation state of plugins implementing the specified interface.
+    /// </summary>
+    /// <param name="plugInInterface">The plugin interface whose implementations are affected.</param>
+    /// <param name="isActive">The activation override, or <see langword="null"/> to use configured states.</param>
+    public void SetPlugInActivationOverride(Type plugInInterface, bool? isActive)
+    {
+        ArgumentNullException.ThrowIfNull(plugInInterface);
+        if (isActive.HasValue)
+        {
+            this._plugInActivationOverrides[plugInInterface] = isActive.Value;
+        }
+        else
+        {
+            this._plugInActivationOverrides.TryRemove(plugInInterface, out _);
+        }
+
+        foreach (var plugInType in this._knownPlugIns.Values.Where(plugInInterface.IsAssignableFrom))
+        {
+            this.ApplyEffectiveActivation(plugInType);
         }
     }
 
@@ -363,6 +388,7 @@ public class PlugInManager
         }
 
         this.RegisterPlugInType(instance.GetType());
+        this.ApplyEffectiveActivation(instance.GetType());
     }
 
     /// <summary>
@@ -408,6 +434,7 @@ public class PlugInManager
         if (!this._knownPlugIns.ContainsKey(plugInTypeId))
         {
             this._knownPlugIns.Add(plugInTypeId, plugInType);
+            this._configuredPlugInActivity.TryAdd(plugInTypeId, true);
             this._activePlugIns.TryAdd(plugInTypeId, plugInType); // registered plugins are by default active
             this._logger.LogDebug("Added known plugin {0}, {1}", plugInTypeId, plugInType);
         }
@@ -473,16 +500,8 @@ public class PlugInManager
 
         if (this._knownPlugIns.TryGetValue(configuration.TypeId, out var plugInType))
         {
-            if (configuration.IsActive)
-            {
-                // Plugins are active by default when they get registered, but that's not
-                // necessarily the case anymore when the configurations are read again.
-                this.ActivatePlugIn(plugInType);
-            }
-            else
-            {
-                this.DeactivatePlugIn(plugInType);
-            }
+            this._configuredPlugInActivity[configuration.TypeId] = configuration.IsActive;
+            this.ApplyEffectiveActivation(plugInType);
 
             this.ConfigurePlugIn(plugInType, configuration);
 
@@ -520,14 +539,11 @@ public class PlugInManager
     {
         if (propertyName == nameof(PlugInConfiguration.IsActive))
         {
-            if (configuration.IsActive)
+            this._configuredPlugInActivity[configuration.TypeId] = configuration.IsActive;
+            this.ApplyEffectiveActivation(plugInType);
+            if (configuration.IsActive || this.IsPlugInActive(plugInType))
             {
-                this.ActivatePlugIn(plugInType);
                 this.ConfigurePlugIn(plugInType, configuration);
-            }
-            else
-            {
-                this.DeactivatePlugIn(plugInType);
             }
         }
 
@@ -540,6 +556,28 @@ public class PlugInManager
     private void ConfigurePlugIn(Type plugInType, PlugInConfiguration configuration)
     {
         this.PlugInConfigurationChanged?.Invoke(this, new PlugInConfigurationChangedEventArgs(plugInType, configuration));
+    }
+
+    private void ApplyEffectiveActivation(Type plugInType)
+    {
+        var overrideState = this._plugInActivationOverrides
+            .Where(pair => pair.Key.IsAssignableFrom(plugInType))
+            .Select(pair => (bool?)pair.Value)
+            .FirstOrDefault();
+        var isActive = overrideState ?? this._configuredPlugInActivity.GetValueOrDefault(plugInType.GUID, true);
+        if (this.IsPlugInActive(plugInType) == isActive)
+        {
+            return;
+        }
+
+        if (isActive)
+        {
+            this.ActivatePlugIn(plugInType);
+        }
+        else
+        {
+            this.DeactivatePlugIn(plugInType);
+        }
     }
 
     private IEnumerable<Type> DiscoverNewPlugIns()

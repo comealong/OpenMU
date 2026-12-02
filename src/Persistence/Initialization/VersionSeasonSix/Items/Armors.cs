@@ -347,8 +347,34 @@ public class Armors : ArmorInitializerBase
         this.CreateBoots(61, LocalizedString.FromResource(() => ItemNames.PiercingBoots), 82, 36, 0, 82, 1, 115, 0, 0, 100, 0, 0, 0, 0, 0, 0, 0, 1);
         this.CreateBoots(73, LocalizedString.FromResource(() => ItemNames.PhoenixSoulBoots), 119, 57, 0, 88, 380, 97, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1);
 
+        this.AddLuckyDragonSetItems();
         this.BuildSets();
         this.AddGuardianOptionsToSets();
+    }
+
+    /// <summary>
+    /// Adds the Lucky Dragon equipment records used by the MuMain client at item number 67.
+    /// </summary>
+    /// <returns>The item definitions added to the configuration.</returns>
+    internal List<ItemDefinition> AddLuckyDragonSetItems()
+    {
+        base.Initialize();
+
+        var addedItems = new List<ItemDefinition>();
+        AddIfMissing(7, () => this.CreateArmor(67, 2, 2, 2, LocalizedString.FromResource(() => ItemNames.DragonHelm), 57, 29, 255, 150, 0, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0));
+        AddIfMissing(8, () => this.CreateArmor(67, 3, 2, 3, LocalizedString.FromResource(() => ItemNames.DragonArmor), 59, 42, 255, 150, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0));
+        AddIfMissing(9, () => this.CreateArmor(67, 4, 2, 2, LocalizedString.FromResource(() => ItemNames.DragonPants), 55, 28, 255, 150, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0));
+        AddIfMissing(10, () => this.CreateGloves(67, LocalizedString.FromResource(() => ItemNames.DragonGloves), 52, 19, 6, 255, 150, 0, 0, 0, 1, 0, 1, 0, 0));
+        AddIfMissing(11, () => this.CreateBoots(67, LocalizedString.FromResource(() => ItemNames.DragonBoots), 54, 20, 2, 255, 150, 0, 0, 0, 0, 0, 0, 1, 0, 1, 0, 0, 0));
+        return addedItems;
+
+        void AddIfMissing(byte group, Func<ItemDefinition> createItem)
+        {
+            if (!this.GameConfiguration.Items.Any(item => item.Group == group && item.Number == 67))
+            {
+                addedItems.Add(createItem());
+            }
+        }
     }
 
     private void AddGuardianOptionsToSets()

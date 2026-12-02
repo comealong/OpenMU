@@ -55,6 +55,28 @@ public static class ChatCommandTypeExtensions
         return CreateChatCommandInfo(plugInType, help, culture);
     }
 
+    /// <summary>
+    /// Determines whether the player's character meets a chat command's required status.
+    /// </summary>
+    /// <param name="player">The player attempting to run the command.</param>
+    /// <param name="requiredStatus">The minimum character status for the command.</param>
+    /// <returns><see langword="true"/> when the player can run the command.</returns>
+    public static bool HasRequiredChatCommandStatus(this Player player, CharacterStatus requiredStatus)
+    {
+        if (player.SelectedCharacter is not { } character)
+        {
+            return false;
+        }
+
+        var configuration = player.GameContext?.FeaturePlugIns.GetPlugIn<ChatCommandAccessFeaturePlugIn>()?.Configuration;
+        if (configuration?.AllowAllPlayers ?? true)
+        {
+            return true;
+        }
+
+        return character.CharacterStatus >= requiredStatus;
+    }
+
     private static IEnumerable<(Type PlugInType, ChatCommandHelpAttribute Help)> GetAvailableCommands(Player player)
     {
         var plugInManager = player.GameContext?.PlugInManager;
@@ -68,7 +90,7 @@ public static class ChatCommandTypeExtensions
             .Where(plugInManager.IsPlugInActive)
             .Select(plugInType => (PlugInType: plugInType, Help: plugInType.GetCustomAttribute<ChatCommandHelpAttribute>()))
             .Where(command => command.Help is { })
-            .Where(command => player.SelectedCharacter?.CharacterStatus >= command.Help!.MinimumCharacterStatus)
+            .Where(command => player.HasRequiredChatCommandStatus(command.Help!.MinimumCharacterStatus))
             .Select(command => (command.PlugInType, Help: command.Help!));
     }
 

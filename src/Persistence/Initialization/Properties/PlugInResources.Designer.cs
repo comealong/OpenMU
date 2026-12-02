@@ -851,6 +851,12 @@ namespace MUnique.OpenMU.Persistence.Initialization.Properties {
         /// <summary>Gets the localized AddSmallWingsUpdatePlugIn_Description text.</summary>
         public static string AddSmallWingsUpdatePlugIn_Description => ResourceManager.GetString("AddSmallWingsUpdatePlugIn_Description", resourceCulture)!;
 
+        /// <summary>Gets the localized AddLuckyDragonSetItemsUpdatePlugIn_Name text.</summary>
+        public static string AddLuckyDragonSetItemsUpdatePlugIn_Name => ResourceManager.GetString("AddLuckyDragonSetItemsUpdatePlugIn_Name", resourceCulture)!;
+
+        /// <summary>Gets the localized AddLuckyDragonSetItemsUpdatePlugIn_Description text.</summary>
+        public static string AddLuckyDragonSetItemsUpdatePlugIn_Description => ResourceManager.GetString("AddLuckyDragonSetItemsUpdatePlugIn_Description", resourceCulture)!;
+
         /// <summary>Gets the localized FixDinorantOptionNumbersPlugIn_Name text.</summary>
         public static string FixDinorantOptionNumbersPlugIn_Name => ResourceManager.GetString("FixDinorantOptionNumbersPlugIn_Name", resourceCulture)!;
 

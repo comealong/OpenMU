@@ -82,6 +82,11 @@ public class ItemRules : InitializerBase
     {
         Rule(4, 7, Blocked.Repair), // Bolt
         Rule(4, 15, Blocked.Repair), // Arrow
+        Rule(7, 67, Blocked.Trade, Blocked.Drop, Blocked.Store, Blocked.SellToNpc, Blocked.PersonalStore, Blocked.Repair), // Lucky Dragon Helm
+        Rule(8, 67, Blocked.Trade, Blocked.Drop, Blocked.Store, Blocked.SellToNpc, Blocked.PersonalStore, Blocked.Repair), // Lucky Dragon Armor
+        Rule(9, 67, Blocked.Trade, Blocked.Drop, Blocked.Store, Blocked.SellToNpc, Blocked.PersonalStore, Blocked.Repair), // Lucky Dragon Pants
+        Rule(10, 67, Blocked.Trade, Blocked.Drop, Blocked.Store, Blocked.SellToNpc, Blocked.PersonalStore, Blocked.Repair), // Lucky Dragon Gloves
+        Rule(11, 67, Blocked.Trade, Blocked.Drop, Blocked.Store, Blocked.SellToNpc, Blocked.PersonalStore, Blocked.Repair), // Lucky Dragon Boots
         Rule(12, 7, Blocked.Repair), // Orb of Twisting Slash
         Rule(12, 8, Blocked.Repair), // Healing Orb
         Rule(12, 9, Blocked.Repair), // Orb of Greater Fortitude

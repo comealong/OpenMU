@@ -171,6 +171,18 @@
   <data name="PeriodicSaveProgressPlugIn_Description" xml:space="preserve">
     <value>Saves the progress of players periodically when their status is 'EnteredWorld'.</value>
   </data>
+  <data name="ChatCommandAccessFeaturePlugIn_Name" xml:space="preserve">
+    <value>Chat Command Access</value>
+  </data>
+  <data name="ChatCommandAccessFeaturePlugIn_Description" xml:space="preserve">
+    <value>Configures access to chat commands that require game master status.</value>
+  </data>
+  <data name="ChatCommandAccessConfiguration_AllowAllPlayers_Name" xml:space="preserve">
+    <value>Allow all players to use game master commands</value>
+  </data>
+  <data name="ChatCommandAccessConfiguration_AllowAllPlayers_Description" xml:space="preserve">
+    <value>When enabled, every player can execute chat commands which require game master status.</value>
+  </data>
   <data name="PlayerLosesExperienceAfterDeathPlugIn_Name" xml:space="preserve">
     <value>Player exp loss after death</value>
   </data>
